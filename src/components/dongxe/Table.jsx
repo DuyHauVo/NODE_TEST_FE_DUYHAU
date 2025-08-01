@@ -3,17 +3,21 @@ import React from "react";
 function Table({
   dongxe,
   setOpenModal,
+  setIsOpen,
   page,
   setPage,
   limit,
   setLimit,
-  setUpdate,
-  update,
-  xe,
   setXe,
+  totalPage,
 }) {
   const limitOptions = [5, 10, 20, 50];
 
+  const handlePages = () => {
+    if (page < totalPage) {
+      setPage(page + 1);
+    }
+  };
   return (
     <div className="overflow-x-auto rounded-xl shadow-lg border border-gray-200 min-h-[400px] p-4">
       <table className="min-w-full bg-white text-sm text-left text-gray-700">
@@ -48,7 +52,15 @@ function Table({
                 >
                   Sửa
                 </button>
-                <button className="text-red-500 hover:underline">Xoá</button>
+                <button
+                  onClick={() => {
+                    setIsOpen(true);
+                    setXe(item);
+                  }}
+                  className="text-red-500 hover:underline"
+                >
+                  Xoá
+                </button>
               </td>
             </tr>
           ))}
@@ -69,7 +81,7 @@ function Table({
           </span>
           <button
             className="bg-gray-200 px-3 py-1 rounded hover:bg-gray-300"
-            onClick={() => setPage((p) => p + 1)}
+            onClick={handlePages}
           >
             Tiếp
           </button>
