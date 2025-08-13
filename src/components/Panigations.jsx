@@ -8,7 +8,7 @@ import {
   FormControl,
 } from "@mui/material";
 
-function Panigations({ totalPages, page, setPage, limit, setLimit }) {
+function Panigations({ totalPages, page, handleOnchange, limit, setLimit }) {
   const limitOptions = [5, 10, 25];
 
   return (
@@ -17,7 +17,7 @@ function Panigations({ totalPages, page, setPage, limit, setLimit }) {
       <Pagination
         count={totalPages} // ✅ Bạn cần truyền prop này từ cha vào Table
         page={page}
-        onChange={(event, value) => setPage(value)}
+        onChange={(event, value) => handleOnchange(value)}
         color="primary"
       />
 

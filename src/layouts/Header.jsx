@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { menu } from "../Utills/contant";
 import AdminRouter from "../Routers/AdminRouter";
+import { useDispatch, useSelector } from "react-redux";
+import { setQuery } from "../features/uiSearch";
 
 function Header() {
-  const [name, setName] = useState("");
+  const dispatch = useDispatch();
+  const query = useSelector((s) => s.uiSearch.query);
 
   return (
     <>
@@ -15,7 +18,8 @@ function Header() {
           type="search"
           placeholder="Tìm kiếm..."
           className="p-2 border border-gray-300 rounded-md w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-400"
-          onChange={(e) => setName(e.target.value)}
+          value={query} 
+          onChange={(e) => dispatch(setQuery(e.target.value))}
         />
 
         <nav className="space-x-4">
@@ -28,13 +32,16 @@ function Header() {
               {item.title}
             </Link>
           ))}
-          <Link to={"/login"} className="hover:text-blue-400 pr-5 text-center px-5">
+          <Link
+            to={"/login"}
+            className="hover:text-blue-400 pr-5 text-center px-5"
+          >
             <i className="fa-solid fa-right-from-bracket text-xl "></i>
           </Link>
         </nav>
       </header>
       <div className="px-5">
-        <AdminRouter name={name} setName={setName} />
+        <AdminRouter />
       </div>
     </>
   );

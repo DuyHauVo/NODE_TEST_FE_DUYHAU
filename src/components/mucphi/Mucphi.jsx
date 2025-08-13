@@ -4,6 +4,13 @@ import axios from "axios";
 import { Button } from "@mui/material";
 import ModalMp from "./ModalMp";
 import ModalXoa from "../ModalXoa";
+import { useDispatch } from "react-redux";
+import {
+  createMucPhi,
+  deleteMucPhi,
+  getAllMucPhi,
+  updateMucPhi,
+} from "../../features/mucphi/mucPhiThunks";
 
 const inter = {
   mamp: "",
@@ -11,51 +18,26 @@ const inter = {
   mota: "",
 };
 
-function Mucphi({ name }) {
-  const [listMucphi, setListMucphi] = useState([]);
-  const [totalMucphi, setTotalMucphi] = useState([]);
+function Mucphi() {
   const [openModal, setOpenModal] = useState(false);
   const [openDele, setOpenDele] = useState(false);
-  const [update, setUpdate] = useState(false);
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(5);
-  const [totalPages, setTotalPages] = useState("");
   const [mucphi, setMucphi] = useState(inter);
   const [dele, setDele] = useState("");
 
+  const dispath = useDispatch();
+
   useEffect(() => {
-    getMucPhiWithPagination();
-  }, [update, page, limit, name]);
-
-  const getMucPhiWithPagination = async () => {
-    try {
-      const response = await axios.get(
-        `http://localhost:3000/mucphi/pagination?page=${parseInt(
-          page
-        )}&limit=${parseInt(limit)}&searchMucPhi=${String(name)}`
-      );
-      const allMucphi = await axios.get("http://localhost:3000/mucphi/");
-
-      setTotalMucphi(allMucphi.data);
-      setListMucphi(response.data.data);
-      setTotalPages(response.data.totalPages);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+    dispath(getAllMucPhi());
+  }, [dispath]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       if (mucphi._edit) {
-        await axios.put(`http://localhost:3000/mucphi/${mucphi.mamp}`, mucphi);
+        dispath(updateMucPhi({ id: mucphi.mamp, data: mucphi }));
       } else {
-        if (totalMucphi.some((e) => e.mamp == mucphi.mamp)) {
-          return alert("trùng id");
-        }
-        await axios.post("http://localhost:3000/mucphi/", mucphi);
+        dispath(createMucPhi(mucphi));
       }
-      setUpdate(!update);
       setOpenModal(false);
     } catch (error) {
       console.error("LOI: ", error);
@@ -64,8 +46,7 @@ function Mucphi({ name }) {
 
   const handleDelete = async () => {
     try {
-      await axios.delete(`http://localhost:3000/mucphi/${dele}`);
-      setUpdate(!update);
+      dispath(deleteMucPhi(dele));
     } catch (error) {
       console.error("LOI: ", error);
     }
@@ -85,12 +66,6 @@ function Mucphi({ name }) {
         </Button>
       </div>
       <Table
-        listMucphi={listMucphi}
-        page={page}
-        setPage={setPage}
-        limit={limit}
-        setLimit={setLimit}
-        totalPages={totalPages}
         setDele={setDele}
         setOpenDele={setOpenDele}
         setOpenModal={setOpenModal}

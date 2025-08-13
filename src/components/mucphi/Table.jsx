@@ -1,21 +1,28 @@
 import React from "react";
 import Panigations from "../Panigations";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  selectPageCount,
+  selectWithPaginationMp,
+} from "../../features/mucphi/mucPhiSelector";
+import { setLimit, setPage } from "../../features/mucphi/mucPhiSide";
 
-function Table({
-  listMucphi,
-  page,
-  setPage,
-  limit,
-  setLimit,
-  totalPages,
-  setDele,
-  setOpenDele,
-  setOpenModal,
-  setMucphi,
-}) {
+function Table({ setDele, setOpenDele, setOpenModal, setMucphi }) {
+  const dispath = useDispatch();
+  const rows = useSelector(selectWithPaginationMp);
+  const totalPages = useSelector(selectPageCount);
+  const { page, limit } = useSelector((s) => s.mucPhi);
+
   const handleEdit = (item) => {
     setMucphi({ ...item, _edit: true });
     setOpenModal(true);
+  };
+
+  const handleOnPageChange = (newpage) => {
+    dispath(setPage(newpage));
+  };
+  const handleOnChangeLimit = (newpage) => {
+    dispath(setLimit(newpage));
   };
   return (
     <>
@@ -31,7 +38,7 @@ function Table({
             </tr>
           </thead>
           <tbody>
-            {listMucphi?.map((item, index) => (
+            {rows?.map((item, index) => (
               <tr
                 className="bg-white hover:bg-teal-100 transition-all duration-200"
                 key={item.mamp}
@@ -71,9 +78,9 @@ function Table({
         <Panigations
           totalPages={totalPages}
           page={page}
-          setPage={setPage}
+          handleOnchange={handleOnPageChange}
           limit={limit}
-          setLimit={setLimit}
+          setLimit={handleOnChangeLimit}
         />
       </div>
     </>

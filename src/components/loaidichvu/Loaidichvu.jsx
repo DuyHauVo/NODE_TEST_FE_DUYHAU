@@ -3,14 +3,19 @@ import React, { useEffect, useState } from "react";
 import Table from "./Table";
 import ModalLoaidichvu from "./ModalLoaidichvu";
 import ModalXoa from "../ModalXoa";
+import { useDispatch } from "react-redux";
+import {
+  createLoaiDichVu,
+  deletedLoaiDichVu,
+  getAllLoaiDichVu,
+  updateLoaiDichVu,
+} from "../../features/loadichvu/LoaidichvuThunks";
 
 const inner = {
   maloaidv: "",
   tenloaidv: "",
 };
 function Loaidichvu({ name }) {
-  const [listDichVu, setListDichVu] = useState([]);
-  const [update, setUpdate] = useState(false);
   const [openModal, setOpenModal] = useState(false);
   const [openDele, setOpenDele] = useState(false);
   const [dichvu, setDichVu] = useState(inner);
@@ -18,24 +23,12 @@ function Loaidichvu({ name }) {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(5);
   const [totalPages, setTotalPages] = useState([]);
+  const dispath = useDispatch();
 
+  useEffect(() => {
+    dispath(getAllLoaiDichVu());
+  }, [dispath]);
 
-  // useEffect(() => {
-  //   getAll_listDichVu();
-  // }, [update, limit, page, name]);
-  const getAll_listDichVu = async () => {
-    try {
-      const response = await axios.get(
-        `http://localhost:3000/loaidichvu/pagination?page=${Number(
-          page
-        )}&limit=${Number(limit)}&searchLoaiDV=${String(name)}`
-      );
-      setListDichVu(response.data.data);
-      setTotalPages(response.data.totalPages);
-    } catch (error) {
-      console.error("LOI: ", error);
-    }
-  };
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -46,14 +39,10 @@ function Loaidichvu({ name }) {
       }
 
       if (dichvu._edit) {
-        await axios.put(
-          `http://localhost:3000/loaidichvu/${dichvu.maloaidv}`,
-          dichvu
-        );
+        dispath(updateLoaiDichVu({ id: dichvu.maloaidv, data: dichvu }));
       } else {
-        await axios.post("http://localhost:3000/loaidichvu", dichvu);
+        dispath(createLoaiDichVu(dichvu));
       }
-      setUpdate(!update);
       setOpenModal(false);
     } catch (error) {
       console.error("LOI: ", error);
@@ -61,8 +50,7 @@ function Loaidichvu({ name }) {
   };
   const handleDelete = async () => {
     try {
-      await axios.delete(`http://localhost:3000/loaidichvu/${dele}`);
-      setUpdate(!update);
+      dispath(deletedLoaiDichVu(dele));
     } catch (error) {
       console.error("LOI: ", error);
     }
@@ -93,16 +81,10 @@ function Loaidichvu({ name }) {
         />
       </div>
       <Table
-        listDichVu={listDichVu}
         setOpenModal={setOpenModal}
         setDichVu={setDichVu}
         setOpenDele={setOpenDele}
         setDele={setDele}
-        page={page}
-        setPage={setPage}
-        limit={limit}
-        setLimit={setLimit}
-        totalPages={totalPages}
       />
       <ModalLoaidichvu
         openModal={openModal}

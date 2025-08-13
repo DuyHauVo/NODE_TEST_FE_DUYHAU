@@ -2,32 +2,31 @@ import React, { useEffect } from "react";
 import Panigations from "../Panigations";
 import { useDispatch, useSelector } from "react-redux";
 import { getAllLoaiDichVu } from "../../features/loadichvu/LoaidichvuThunks";
+import {
+  paginationLoaiDichVu,
+  selectLoaiDVfilter,
+} from "../../features/loadichvu/loaiDichVuSelector";
+import { setLimit, setPage } from "../../features/loadichvu/LoaidichvuSide";
 
-function Table({
-  listDichVu,
-  setOpenModal,
-  setDichVu,
-  setOpenDele,
-  setDele,
-  page,
-  setPage,
-  limit,
-  setLimit,
-  totalPages,
-}) {
+function Table({  setOpenModal, setDichVu, setOpenDele, setDele }) {
+  const loaiDichVu = useSelector(paginationLoaiDichVu);
+  const page = useSelector((state) => state.loaiDichVu.page);
+  const limit = useSelector((state) => state.loaiDichVu.limit);
+  const totalItem = useSelector(selectLoaiDVfilter);
+  const dispatch = useDispatch();
+
   const handleEdit = (row) => {
     setDichVu({ ...row, _edit: true });
     setOpenModal(true);
   };
 
-  const dispath = useDispatch();
-  const { items, loading, error } = useSelector((state) => state.loaiDichVu);
-  console.log("items: ", items);
+  const handleOnchange = (newpage) => {
+    dispatch(setPage(newpage));
+  };
 
-  useEffect(() => {
-    dispath(getAllLoaiDichVu());
-  }, [dispath]);
-
+  const handleOnchanggeLimit = (newpage) => {
+    dispatch(setLimit(newpage));
+  };
   return (
     <div className="overflow-y-auto h-[450px] rounded-b-2xlxl shadow-lg border border-gray-200 mt-2">
       <table className="min-w-full bg-white text-sm text-left text-gray-700">
@@ -40,9 +39,9 @@ function Table({
           </tr>
         </thead>
         <tbody>
-          {items?.map((row, index) => (
+          {loaiDichVu?.map((row, index) => (
             <tr
-              key={row.maloaidv}
+              key={row._id || row.maloaidv || index}
               className="hover:bg-indigo-50 transition duration-200"
             >
               <td className="px-6 py-3 text-center">
@@ -79,11 +78,11 @@ function Table({
         </tbody>
       </table>
       <Panigations
-        totalPages={totalPages}
+        totalPages={Math.ceil(totalItem.length / limit)}
         page={page}
-        setPage={setPage}
+        handleOnchange={handleOnchange}
         limit={limit}
-        setLimit={setLimit}
+        setLimit={handleOnchanggeLimit}
       />
     </div>
   );

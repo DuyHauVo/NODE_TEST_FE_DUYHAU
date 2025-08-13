@@ -1,24 +1,36 @@
-import axios from "axios";
 import * as api from "../API_Service";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-export const getAllLoaiDichVu = createAsyncThunk(async () => {
-  const res = await axios.get("http://localhost:3000/loaidichvu");
-  console.log(res);
-  return res.data;
-});
+const URL = "http://localhost:3000/loaidichvu";
 
-export const createLoaiDichVu = createAsyncThunk(async (data) => {
-  const res = await api.created("loaidichvu", data);
-  return res.data;
-});
+export const getAllLoaiDichVu = createAsyncThunk(
+  "loaidichvu/getAll",
+  async () => {
+    const res = await api.fetchs(URL);
+    return res.data;
+  }
+);
 
-export const updateLoaiDichVu = createAsyncThunk(async (id, data) => {
-  const res = await api.updated("loaidichvu", id, data);
-  return res.data;
-});
+export const createLoaiDichVu = createAsyncThunk(
+  "loaidichvu/create",
+  async (data) => {
+    const res = await api.created(URL, data);
+    return res.data;
+  }
+);
 
-export const deletedLoaiDichVu = createAsyncThunk(async (id) => {
-  const res = await api.deleted("loaidichvu", id);
-  return success("xoá thành công", id);
-});
+export const updateLoaiDichVu = createAsyncThunk(
+  "loaidichvu/update",
+  async ({ id, data }) => {
+    const res = await api.updated(URL, id, data);
+    return res.data;
+  }
+);
+
+export const deletedLoaiDichVu = createAsyncThunk(
+  "loaidichvu/delete",
+  async (id) => {
+    await api.deleted(URL, id);
+    return { message: "Xoá thành công", id };
+  }
+);

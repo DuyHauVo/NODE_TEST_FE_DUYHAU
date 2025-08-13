@@ -9,7 +9,7 @@ import Dkcungcap from "../components/dkcungcap/Dkcungcap";
 import Login from "../components/login_register.jsx/Login";
 import Register from "../components/login_register.jsx/Register";
 
-function AdminRouter({ name, setName }) {
+function AdminRouter() {
   const elemnet = [
     {
       id: 1,
@@ -56,11 +56,7 @@ function AdminRouter({ name, setName }) {
     <>
       <Routes>
         {elemnet?.map((e) => (
-          <Route
-            key={e.id}
-            path={e.path}
-            element={<e.Component name={name} setName={setName} />}
-          />
+          <Route key={e.id} path={e.path} element={<e.Component />} />
         ))}
       </Routes>
     </>

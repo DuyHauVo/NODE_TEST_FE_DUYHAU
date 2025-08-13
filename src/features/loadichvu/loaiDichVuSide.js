@@ -10,11 +10,26 @@ const initialState = {
   items: [],
   loading: false,
   error: null,
+  search: "",
+  page: 1,
+  limit: 5,
 };
 
 const loaidichvuSlide = createSlice({
   name: "loaidichvu",
   initialState,
+  reducers: {
+    setPage: (state, action) => {
+      state.page = action.payload;
+    },
+    setSearch: (state, action) => {
+      state.search = action.payload;
+      state.page = 0;
+    },
+    setLimit: (state, action) => {
+      state.limit = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     builder
       // GET
@@ -23,31 +38,32 @@ const loaidichvuSlide = createSlice({
       })
       .addCase(getAllLoaiDichVu.fulfilled, (state, action) => {
         state.items = action.payload;
-        console.log("action.payload: ", action.payload);
         state.loading = false;
       })
       .addCase(getAllLoaiDichVu.rejected, (state, action) => {
-        console.log("action: ", action);
-
         state.error = action.error.message;
         state.loading = false;
       })
       // ADD
       .addCase(createLoaiDichVu.fulfilled, (state, action) => {
-        state.items.push(action.payload);
+        state.items.push(action.payload.data);
       })
       // EDIT
       .addCase(updateLoaiDichVu.fulfilled, (state, action) => {
         const idx = state.items.findIndex(
-          (row) => row.id === action.payload.id
+          (row) => row.maloaidv == action.payload.data.maloaidv
         );
-        if (idx !== 1) state.item[idx] = action.payload;
+        if (idx !== -1) state.items[idx] = action.payload.data;
       })
       // DELETE
       .addCase(deletedLoaiDichVu.fulfilled, (state, action) => {
-        state.items.filter((row) => row.id !== action.payload.id);
+        state.items = state.items.filter(
+          (row) => row.maloaidv !== action.payload.id
+        );
       });
   },
 });
+
+export const { setLimit, setPage, setSearch } = loaidichvuSlide.actions;
 
 export default loaidichvuSlide.reducer;

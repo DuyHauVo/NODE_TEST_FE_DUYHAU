@@ -4,6 +4,14 @@ import Button from "@mui/joy/Button";
 import axios from "axios";
 import ModalNCC from "./ModalNCC";
 import ModalXoa from "../ModalXoa";
+import DotLoader from "react-spinners/DotLoader";
+import {
+  createNhacungcap,
+  deleteNhacungcap,
+  getAllNhacungcap,
+  updateNhacungcap,
+} from "../../features/nhacungcap/nhaCungCapThunks";
+import { useDispatch, useSelector } from "react-redux";
 
 const inter = {
   id: "",
@@ -15,44 +23,24 @@ const inter = {
 
 function Nhacungcap({ name }) {
   const [openModal, setOpenModal] = useState(false);
-  const [listNhaCC, setListNhaCC] = useState([]);
-  const [update, setUpdate] = useState(false);
   const [nhaCungCap, setNhaCungCap] = useState(inter);
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(5);
   const [openDele, setOpenDele] = useState(false);
   const [dele, setDele] = useState("");
 
+  const dispath = useDispatch();
   useEffect(() => {
-    getAllNhacc();
-  }, [update, page, limit, name]);
-
-  const getAllNhacc = async (e) => {
-    try {
-      const response = await axios.get(
-        `http://localhost:3000/nhacungcap/pagination?page=${parseInt(
-          page
-        )}&limit=${parseInt(limit)}&searchNhaCC=${String(name)}`
-      );
-      setListNhaCC(response.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+    dispath(getAllNhacungcap());
+  }, [dispath]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       if (nhaCungCap._edit && nhaCungCap.id) {
-        await axios.put(
-          `http://localhost:3000/nhacungcap/${nhaCungCap.id}`,
-          nhaCungCap
-        );
+        dispath(updateNhacungcap({ id: nhaCungCap.id, data: nhaCungCap }));
       } else {
-        await axios.post("http://localhost:3000/nhacungcap/", nhaCungCap);
+        dispath(createNhacungcap(nhaCungCap));
       }
       setOpenModal(false);
-      setUpdate(!update);
     } catch (error) {
       console.error("LOI :", error);
     }
@@ -60,8 +48,7 @@ function Nhacungcap({ name }) {
 
   const handleDelete = async () => {
     try {
-      await axios.delete(`http://localhost:3000/nhacungcap/${dele}`);
-      setUpdate(!update);
+      dispath(deleteNhacungcap(dele));
     } catch (error) {
       console.error("LOI: ", error);
     }
@@ -80,19 +67,13 @@ function Nhacungcap({ name }) {
           THÊM
         </Button>
       </div>
+
       <Table
-        listNhaCC={listNhaCC}
         setOpenModal={setOpenModal}
-        totalPages={listNhaCC.totalPages}
-        page={page}
-        setPage={setPage}
-        limit={limit}
-        setLimit={setLimit}
         setNhaCungCap={setNhaCungCap}
         setDele={setDele}
         setOpenDele={setOpenDele}
       />
-
       <ModalNCC
         openModal={openModal}
         setOpenModal={setOpenModal}
